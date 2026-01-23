@@ -48,7 +48,7 @@ This project implements a four-phase approach to building a secure, audit-ready 
 ├── k8s/                       # Kubernetes manifests
 ├── diagrams/                  # Architecture diagrams as code
 └── docs/
-    └── demo-script.md         # Interview demo walkthrough
+    └── demo-script.md         # Demo walkthrough
 ```
 
 ## Prerequisites
@@ -78,7 +78,7 @@ This project implements a four-phase approach to building a secure, audit-ready 
 
 
 
-> Demo Health POC:  Automated governance, HIPAA-compliant Landing Zones with Terraform, Binary Authorization to ensure only scanned .NET containers run in GKE, and implementation of serverless malware scanning with Cloud Run. Incident Response handled as an engineering task using Forensics Utils to automate evidence capture, moving from manual reactive monitoring to a proactive, audit-ready platform.
+> **Demo Summary**: Automated governance, HIPAA-compliant Landing Zones with Terraform, Binary Authorization to ensure only scanned .NET containers run in GKE, and implementation of serverless malware scanning with Cloud Run. Incident Response handled as an engineering task using Forensics Utils to automate evidence capture, moving from manual reactive monitoring to a proactive, audit-ready platform.
 
 ## License
 

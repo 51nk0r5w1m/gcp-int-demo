@@ -3,7 +3,7 @@
 variable "project_id" {
   description = "GCP Project ID"
   type        = string
-  default     = "omny-interview-lab-cf"
+  default     = "hipaa-demo-project"
 }
 
 variable "region" {

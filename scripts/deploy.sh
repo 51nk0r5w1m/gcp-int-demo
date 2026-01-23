@@ -5,7 +5,7 @@
 set -e
 
 # Configuration
-PROJECT_ID="omny-interview-lab-cf"
+PROJECT_ID="hipaa-demo-project"
 REGION="us-central1"
 TFSTATE_BUCKET="${PROJECT_ID}-tfstate"
 

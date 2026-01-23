@@ -31,7 +31,7 @@ with Diagram(
 ):
     users = Users("Users")
 
-    with Cluster("GCP Project: omny-interview-lab-cf"):
+    with Cluster("GCP Project: hipaa-demo-project"):
         
         with Cluster("Network"):
             vpc = VPC("HIPAA VPC")

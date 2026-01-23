@@ -2,7 +2,7 @@
 """Test script to trigger the forensics function for demo purposes."""
 import requests
 
-url = "https://us-central1-omny-interview-lab-cf.cloudfunctions.net/forensics-evidence-capture"
+url = "https://us-central1-hipaa-demo-project.cloudfunctions.net/forensics-evidence-capture"
 
 payload = {
     "finding": {

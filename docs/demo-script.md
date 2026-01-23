@@ -1,16 +1,16 @@
-# HIPAA-Ready GCP Platform - Interview Demo Script
+# HIPAA-Ready GCP Platform - Demo Script
 
 ## Quick Reference - What's Live
 
 | Component | URL/Command | Status |
 |-----------|-------------|--------|
 | **.NET Clinical API** | http://34.36.73.81/health | Live |
-| **GKE Console** | [GKE Cluster](https://console.cloud.google.com/kubernetes/clusters/details/us-central1/hipaa-clinical-cluster?project=omny-interview-lab-cf) | Running |
-| **Binary Authorization** | [Policy](https://console.cloud.google.com/security/binary-authorization?project=omny-interview-lab-cf) | Enforced |
-| **Malware Scanner** | [Cloud Run](https://console.cloud.google.com/run/detail/us-central1/malware-scanner?project=omny-interview-lab-cf) | Active |
-| **Forensics Function** | [Cloud Function](https://console.cloud.google.com/functions/details/us-central1/forensics-evidence-capture?project=omny-interview-lab-cf) | Deployed |
-| **Artifact Registry** | [Images](https://console.cloud.google.com/artifacts/docker/omny-interview-lab-cf/us-central1/dotnet-clinical-services?project=omny-interview-lab-cf) |  |
-| **Secret Manager** | [Secrets](https://console.cloud.google.com/security/secret-manager?project=omny-interview-lab-cf) |  |
+| **GKE Console** | [GKE Cluster](https://console.cloud.google.com/kubernetes/clusters/details/us-central1/hipaa-clinical-cluster?project=hipaa-demo-project) | Running |
+| **Binary Authorization** | [Policy](https://console.cloud.google.com/security/binary-authorization?project=hipaa-demo-project) | Enforced |
+| **Malware Scanner** | [Cloud Run](https://console.cloud.google.com/run/detail/us-central1/malware-scanner?project=hipaa-demo-project) | Active |
+| **Forensics Function** | [Cloud Function](https://console.cloud.google.com/functions/details/us-central1/forensics-evidence-capture?project=hipaa-demo-project) | Deployed |
+| **Artifact Registry** | [Images](https://console.cloud.google.com/artifacts/docker/hipaa-demo-project/us-central1/dotnet-clinical-services?project=hipaa-demo-project) |  |
+| **Secret Manager** | [Secrets](https://console.cloud.google.com/security/secret-manager?project=hipaa-demo-project) |  |
 
 ---
 
@@ -25,19 +25,19 @@ curl http://34.36.73.81/health
 ### 2. Demo Malware Scanner (Clean File)
 ```bash
 # Upload a clean file
-echo "Patient clinical notes - clean document" | gsutil cp - gs://omny-interview-lab-cf-clinical-unscanned/demo-clean.txt
+echo "Patient clinical notes - clean document" | gsutil cp - gs://hipaa-demo-project-clinical-unscanned/demo-clean.txt
 
 # Wait 10 seconds, then check - file moves to clean bucket
-gsutil ls gs://omny-interview-lab-cf-clinical-clean/
+gsutil ls gs://hipaa-demo-project-clinical-clean/
 ```
 
 ### 3. Demo Malware Scanner (Malicious File)
 ```bash
 # Upload a file with malware signature
-echo "malware_test_signature" | gsutil cp - gs://omny-interview-lab-cf-clinical-unscanned/demo-malware.txt
+echo "malware_test_signature" | gsutil cp - gs://hipaa-demo-project-clinical-unscanned/demo-malware.txt
 
 # Wait 10 seconds, then check - file is quarantined
-gsutil ls gs://omny-interview-lab-cf-clinical-quarantine/
+gsutil ls gs://hipaa-demo-project-clinical-quarantine/
 ```
 
 ### 4. Show Binary Authorization
@@ -47,7 +47,7 @@ kubectl set image deployment/clinical-notes-api clinical-notes-api=nginx:latest 
 # Error: image policy webhook denied
 
 # Show the attested images
-gcloud container binauthz attestations list --attestor=hipaa-build-attestor --project=omny-interview-lab-cf
+gcloud container binauthz attestations list --attestor=hipaa-build-attestor --project=hipaa-demo-project
 ```
 
 ### 5. Show GKE Pods
@@ -65,7 +65,7 @@ This demo script walks through a 15-20 minute presentation showcasing automated 
 
 ## Opening Pitch (30 seconds)
 
-> Demo environment centers on automated governance: HIPAA-compliant Landing Zones with Terraform, Binary Authorization to ensure only scanned .NET containers run in GKE, and serverless malware scanning with Cloud Run. Incident Response treated as an engineering task by using Forensics Utils to automate evidence capture, moving from manual reactive monitoring to a proactive, audit-ready platform."
+> "This platform demonstrates automated governance for healthcare data. It uses HIPAA-compliant Landing Zones with Terraform, Binary Authorization to ensure only scanned .NET containers run in GKE, and serverless malware scanning with Cloud Run. Incident Response is treated as an engineering task using Forensics Utils to automate evidence capture, moving from manual reactive monitoring to a proactive, audit-ready platform."
 
 ---
 
@@ -256,7 +256,7 @@ monitoring_config {
 
 ### Final Statement
 
-> "This isn't just infrastructure - it's a compliance posture that scales. Every component is automated, auditable, and designed for healthcare data sensitivity. I'm excited to bring this approach to Omny Health's clinical data platform."
+> "This isn't just infrastructure - it's a compliance posture that scales. Every component is automated, auditable, and designed for healthcare data sensitivity."
 
 ---
 

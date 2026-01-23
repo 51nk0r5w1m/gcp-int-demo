@@ -16,7 +16,7 @@ terraform {
   }
 
   backend "gcs" {
-    bucket = "omny-interview-lab-cf-tfstate"
+    bucket = "hipaa-demo-project-tfstate"
     prefix = "phase1-foundation"
   }
 }

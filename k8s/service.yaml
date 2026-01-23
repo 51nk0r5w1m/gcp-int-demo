@@ -24,4 +24,4 @@ metadata:
   name: dotnet-workload
   namespace: clinical-data
   annotations:
-    iam.gke.io/gcp-service-account: gke-workload-sa@omny-interview-lab-cf.iam.gserviceaccount.com
+    iam.gke.io/gcp-service-account: gke-workload-sa@hipaa-demo-project.iam.gserviceaccount.com

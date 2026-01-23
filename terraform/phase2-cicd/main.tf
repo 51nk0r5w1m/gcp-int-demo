@@ -16,7 +16,7 @@ terraform {
   }
 
   backend "gcs" {
-    bucket = "omny-interview-lab-cf-tfstate"
+    bucket = "hipaa-demo-project-tfstate"
     prefix = "phase2-cicd"
   }
 }
@@ -231,7 +231,7 @@ data "google_project" "project" {
 
 # NOTE: Binary Auth IAM binding managed via gcloud due to ADC quota project issue
 # gcloud beta container binauthz attestors add-iam-policy-binding hipaa-build-attestor \
-#   --project=omny-interview-lab-cf \
+#   --project=hipaa-demo-project \
 #   --member='serviceAccount:74151505222@cloudbuild.gserviceaccount.com' \
 #   --role='roles/binaryauthorization.attestorsVerifier'
 

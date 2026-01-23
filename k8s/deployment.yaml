@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: clinical-notes-api
-          image: us-central1-docker.pkg.dev/omny-interview-lab-cf/dotnet-clinical-services/clinical-notes-api@sha256:81fc379cdd6ebf32806bf1800e27d99f2a28ea8b145745ecfca047c6f0a6e25a
+          image: us-central1-docker.pkg.dev/hipaa-demo-project/dotnet-clinical-services/clinical-notes-api:latest
           ports:
             - containerPort: 8080
               protocol: TCP

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: clinical-notes-api
+  namespace: clinical-data
+  labels:
+    app: clinical-notes-api
+  annotations:
+    cloud.google.com/backend-config: '{"default": "clinical-notes-api-backend-config"}'
+    cloud.google.com/neg: '{"ingress": true}'
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app: clinical-notes-api
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dotnet-workload
+  namespace: clinical-data
+  annotations:
+    iam.gke.io/gcp-service-account: gke-workload-sa@omny-interview-lab-cf.iam.gserviceaccount.com

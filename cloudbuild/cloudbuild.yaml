@@ -1,0 +1,136 @@
+# Cloud Build Pipeline for .NET Clinical Services
+# Implements secure CI/CD with vulnerability scanning and Binary Authorization
+
+substitutions:
+  _REGION: us-central1
+  _REPOSITORY: dotnet-clinical-services
+  _SERVICE_NAME: clinical-notes-api
+  _ATTESTOR_NAME: hipaa-build-attestor
+  _KMS_KEY_RING: binary-auth-keyring
+  _KMS_KEY: attestor-key
+  _KMS_KEY_VERSION: "1"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+steps:
+  # Step 1: Restore .NET dependencies
+  - id: 'restore'
+    name: 'mcr.microsoft.com/dotnet/sdk:8.0'
+    entrypoint: 'dotnet'
+    args: ['restore', 'dotnet-service/ClinicalNotesApi.csproj']
+
+  # Step 2: Build the .NET application
+  - id: 'build'
+    name: 'mcr.microsoft.com/dotnet/sdk:8.0'
+    entrypoint: 'dotnet'
+    args: ['build', 'dotnet-service/ClinicalNotesApi.csproj', '-c', 'Release', '--no-restore']
+    waitFor: ['restore']
+
+  # Step 3: Run unit tests
+  - id: 'test'
+    name: 'mcr.microsoft.com/dotnet/sdk:8.0'
+    entrypoint: 'dotnet'
+    args: ['test', 'dotnet-service/ClinicalNotesApi.Tests.csproj', '--no-build', '-c', 'Release', '--logger', 'trx']
+    waitFor: ['build']
+
+  # Step 4: Build container image
+  - id: 'docker-build'
+    name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:latest'
+      - '-f'
+      - 'dotnet-service/Dockerfile'
+      - 'dotnet-service/'
+    waitFor: ['test']
+
+  # Step 5: SAST Vulnerability Scan with Trivy
+  - id: 'vulnerability-scan'
+    name: 'aquasec/trivy:latest'
+    args:
+      - 'image'
+      - '--exit-code'
+      - '1'
+      - '--severity'
+      - 'CRITICAL,HIGH'
+      - '--ignore-unfixed'
+      - '--format'
+      - 'json'
+      - '--output'
+      - '/workspace/scan-results.json'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+    waitFor: ['docker-build']
+
+  # Step 6: Push image to Artifact Registry (only if scan passes)
+  - id: 'docker-push'
+    name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}'
+    waitFor: ['vulnerability-scan']
+
+  # Step 7: Get image digest for attestation
+  - id: 'get-digest'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        docker inspect --format='{{index .RepoDigests 0}}' \
+          ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA} \
+          > /workspace/image-digest.txt
+    waitFor: ['docker-push']
+
+  # Step 8: Create Binary Authorization attestation
+  - id: 'create-attestation'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        IMAGE_DIGEST=$(cat /workspace/image-digest.txt)
+        gcloud beta container binauthz attestations sign-and-create \
+          --project=${PROJECT_ID} \
+          --artifact-url="$${IMAGE_DIGEST}" \
+          --attestor=${_ATTESTOR_NAME} \
+          --attestor-project=${PROJECT_ID} \
+          --keyversion-project=${PROJECT_ID} \
+          --keyversion-location=${_REGION} \
+          --keyversion-keyring=${_KMS_KEY_RING} \
+          --keyversion-key=${_KMS_KEY} \
+          --keyversion=${_KMS_KEY_VERSION}
+    waitFor: ['get-digest']
+
+  # Step 9: Deploy to GKE
+  - id: 'deploy-gke'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud container clusters get-credentials hipaa-clinical-cluster \
+          --region=${_REGION} \
+          --project=${PROJECT_ID}
+        
+        # Update image in deployment manifest
+        sed -i "s|IMAGE_PLACEHOLDER|${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}|g" \
+          k8s/deployment.yaml
+        
+        kubectl apply -f k8s/
+    waitFor: ['create-attestation']
+
+# Store scan results as artifacts
+artifacts:
+  objects:
+    location: 'gs://${PROJECT_ID}-build-artifacts/${BUILD_ID}'
+    paths:
+      - '/workspace/scan-results.json'
+
+# Build timeout
+timeout: '1800s'

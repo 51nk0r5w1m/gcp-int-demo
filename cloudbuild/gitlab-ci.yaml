@@ -1,0 +1,104 @@
+# GitLab CI/CD Pipeline Alternative
+# For organizations using GitLab instead of Cloud Build
+
+stages:
+  - build
+  - test
+  - scan
+  - sign
+  - deploy
+
+variables:
+  REGION: us-central1
+  REPOSITORY: dotnet-clinical-services
+  SERVICE_NAME: clinical-notes-api
+  ATTESTOR_NAME: hipaa-build-attestor
+  KMS_KEY_RING: binary-auth-keyring
+  KMS_KEY: attestor-key
+
+.gcp_auth: &gcp_auth
+  before_script:
+    - echo "$GCP_SERVICE_KEY" | base64 -d > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project $GCP_PROJECT_ID
+
+build:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet restore dotnet-service/ClinicalNotesApi.csproj
+    - dotnet build dotnet-service/ClinicalNotesApi.csproj -c Release --no-restore
+  artifacts:
+    paths:
+      - dotnet-service/bin/
+    expire_in: 1 hour
+
+test:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet test dotnet-service/ClinicalNotesApi.Tests.csproj -c Release --logger "trx"
+  artifacts:
+    reports:
+      junit: dotnet-service/TestResults/*.trx
+
+docker_build:
+  stage: build
+  image: docker:24.0
+  services:
+    - docker:24.0-dind
+  <<: *gcp_auth
+  script:
+    - docker build -t $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA -f dotnet-service/Dockerfile dotnet-service/
+    - docker tag $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:latest
+    - gcloud auth configure-docker $REGION-docker.pkg.dev --quiet
+    - docker push $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA
+    - docker push $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:latest
+
+vulnerability_scan:
+  stage: scan
+  image: aquasec/trivy:latest
+  script:
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed --format json --output scan-results.json $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA
+  artifacts:
+    paths:
+      - scan-results.json
+    expire_in: 1 week
+  allow_failure: false
+
+create_attestation:
+  stage: sign
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  <<: *gcp_auth
+  script:
+    - |
+      IMAGE_DIGEST=$(gcloud container images describe $REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA --format='value(image_summary.digest)')
+      gcloud beta container binauthz attestations sign-and-create \
+        --project=$GCP_PROJECT_ID \
+        --artifact-url="$REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME@$IMAGE_DIGEST" \
+        --attestor=$ATTESTOR_NAME \
+        --attestor-project=$GCP_PROJECT_ID \
+        --keyversion-project=$GCP_PROJECT_ID \
+        --keyversion-location=$REGION \
+        --keyversion-keyring=$KMS_KEY_RING \
+        --keyversion-key=$KMS_KEY \
+        --keyversion=1
+  needs:
+    - vulnerability_scan
+    - docker_build
+
+deploy_gke:
+  stage: deploy
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  <<: *gcp_auth
+  script:
+    - gcloud container clusters get-credentials hipaa-clinical-cluster --region=$REGION --project=$GCP_PROJECT_ID
+    - sed -i "s|IMAGE_PLACEHOLDER|$REGION-docker.pkg.dev/$GCP_PROJECT_ID/$REPOSITORY/$SERVICE_NAME:$CI_COMMIT_SHORT_SHA|g" k8s/deployment.yaml
+    - kubectl apply -f k8s/
+  environment:
+    name: production
+    url: https://clinical-api.example.com
+  only:
+    - main
+  needs:
+    - create_attestation

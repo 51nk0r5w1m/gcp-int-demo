@@ -1,0 +1,29 @@
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: clinical-notes-api-backend-config
+  namespace: clinical-data
+spec:
+  healthCheck:
+    checkIntervalSec: 30
+    timeoutSec: 5
+    healthyThreshold: 1
+    unhealthyThreshold: 3
+    type: HTTP
+    requestPath: /health
+    port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: clinical-notes-api-ingress
+  namespace: clinical-data
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: hipaa-demo-ip
+    kubernetes.io/ingress.class: gce
+spec:
+  defaultBackend:
+    service:
+      name: clinical-notes-api
+      port:
+        number: 80

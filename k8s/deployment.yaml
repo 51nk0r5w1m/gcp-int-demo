@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clinical-notes-api
+  namespace: clinical-data
+  labels:
+    app: clinical-notes-api
+    compliance: hipaa
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: clinical-notes-api
+  template:
+    metadata:
+      labels:
+        app: clinical-notes-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: dotnet-workload
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: clinical-notes-api
+          image: us-central1-docker.pkg.dev/omny-interview-lab-cf/dotnet-clinical-services/clinical-notes-api@sha256:81fc379cdd6ebf32806bf1800e27d99f2a28ea8b145745ecfca047c6f0a6e25a
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PROJECT_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: clinical-notes-api
+                topologyKey: kubernetes.io/hostname

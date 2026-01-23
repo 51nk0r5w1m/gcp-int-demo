@@ -56,6 +56,6 @@ secrets/
 *.zip
 scan-results.json
 
-# Diagrams output
-diagrams/*.png
+# Diagrams output (keep PNGs for documentation)
+# diagrams/*.png
 diagrams/*.svg

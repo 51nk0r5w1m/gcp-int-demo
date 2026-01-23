@@ -14,16 +14,8 @@ environment = "dev"
 gke_subnet_cidr    = "10.0.0.0/20"
 gke_pods_cidr      = "10.4.0.0/14"
 gke_services_cidr  = "10.8.0.0/20"
-radlab_subnet_cidr = "10.1.0.0/20"
-
 # Kubernetes namespace
 gke_namespace = "clinical-data"
-
-# RAD Lab configuration (optional)
-create_radlab_sandbox = false
-billing_account       = "XXXXXX-XXXXXX-XXXXXX"
-data_scientist_users  = ["user1@example.com", "user2@example.com"]
-data_scientist_groups = ["data-scientists@example.com"]
 
 # VPC Service Controls (optional)
 enable_vpc_sc    = false

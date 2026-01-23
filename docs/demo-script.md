@@ -71,39 +71,16 @@ This demo script walks through a 15-20 minute presentation showcasing automated 
 
 ## Phase 1: HIPAA-Ready Foundation (5 minutes)
 
-### 1.1 RAD Lab UI Demo
+### 1.1 Infrastructure as Code
 
-**Navigate to**: Google Cloud Console → Your RAD Lab deployment (typically via Cloud Shell or the RAD Lab launcher)
-
-**Launch RAD Lab**:
-```bash
-# From Cloud Shell
-git clone https://github.com/GoogleCloudPlatform/rad-lab.git
-cd rad-lab/radlab-launcher
-python3 radlab.py
-```
+**Show**: `terraform/` directory structure
 
 **Talking Points**:
-- "Data scientists need sandbox environments, but we can't sacrifice compliance for speed"
-- "Google's RAD Lab provides a self-service catalog of pre-approved, governed modules"
-- "This is Google's official solution for research and data science environments"
+- "All infrastructure is defined in Terraform - VPC, GKE, IAM, everything"
+- "State is stored remotely in GCS with versioning enabled"
+- "Changes go through code review before applying"
 
-**Demo Flow**:
-1. Launch RAD Lab from Cloud Shell or show the web UI at your deployed instance
-2. Show the module catalog (Data Science, Genomics, Silicon Design, etc.)
-3. Select "Data Science" module and highlight:
-   - Project creation with billing controls
-   - Vertex AI Workbench notebooks
-   - BigQuery datasets with access controls
-   - Region selection (data residency for HIPAA)
-   - Trusted users/groups configuration
-4. Show the Terraform plan output before deployment
-5. Point out the deployment inherits org policies automatically
-6. Show the deployed resources in Cloud Console
-
-**Key Message**: *"Every environment gets the same guardrails - no exceptions, no manual steps."*
-
-### 1.2 Terraform Org Policies (Show Code)
+### 1.2 Binary Authorization Policy
 
 **File**: `terraform/phase1-foundation/main.tf`
 
@@ -271,7 +248,7 @@ monitoring_config {
 
 | Layer | Solution | Benefit |
 |-------|----------|---------|
-| Foundation | Org Policies + RAD Lab | Guardrails at scale |
+| Foundation | Terraform + Binary Auth | Guardrails at scale |
 | CI/CD | Binary Authorization | Only signed code runs |
 | Data | Malware Scanner | Clean data pipeline |
 | Observability | GMP + Custom Metrics | Business-aware monitoring |
@@ -306,8 +283,7 @@ A: We run chaos engineering exercises quarterly, simulating container escapes an
 
 ## Demo Environment Checklist
 
-- [ ] RAD Lab instance deployed and accessible
-- [ ] GCP project with all APIs enabled
+- [x] GCP project with all APIs enabled
 - [ ] Sample .NET service built and deployed
 - [ ] Test file ready for malware scanner demo
 - [ ] SCC findings populated (or use demo mode)

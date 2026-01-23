@@ -8,7 +8,7 @@ This project implements a four-phase approach to building a secure, audit-ready 
 
 ### Phase 1: HIPAA-Ready Foundation (IaC)
 - **Resource Hierarchy & Guardrails**: Terraform Org Policies for compute restrictions
-- **RAD Lab Integration**: Standardized sandbox environments with Shared VPC
+- **VPC Network**: Private networking with no external IPs
 - **Secret Management**: Google Secret Manager with IAM-controlled access
 
 ### Phase 2: Secure .NET CI/CD & GKE Deployment
@@ -30,7 +30,7 @@ This project implements a four-phase approach to building a secure, audit-ready 
 
 ```
 ├── terraform/
-│   ├── phase1-foundation/     # Org policies, RAD Lab, Secret Manager
+│   ├── phase1-foundation/     # VPC, IAM, Secret Manager
 │   ├── phase2-cicd/           # Binary Authorization, GKE config
 │   ├── phase3-sre/            # GMP, alerting, monitoring
 │   └── phase4-forensics/      # SCC, forensics automation

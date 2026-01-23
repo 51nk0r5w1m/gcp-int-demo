@@ -65,7 +65,7 @@ This demo script walks through a 15-20 minute presentation showcasing automated 
 
 ## Opening Pitch (30 seconds)
 
-> "My plan for Omny Health centers on automated governance. I build HIPAA-compliant Landing Zones with Terraform, use Binary Authorization to ensure only scanned .NET containers run in GKE, and implement serverless malware scanning with Cloud Run. Finally, I treat Incident Response as an engineering task by using Forensics Utils to automate evidence capture, moving us from manual reactive monitoring to a proactive, audit-ready platform."
+> Demo environment centers on automated governance: HIPAA-compliant Landing Zones with Terraform, Binary Authorization to ensure only scanned .NET containers run in GKE, and serverless malware scanning with Cloud Run. Incident Response treated as an engineering task by using Forensics Utils to automate evidence capture, moving from manual reactive monitoring to a proactive, audit-ready platform."
 
 ---
 
@@ -288,3 +288,4 @@ A: We run chaos engineering exercises quarterly, simulating container escapes an
 - [ ] Test file ready for malware scanner demo
 - [ ] SCC findings populated (or use demo mode)
 - [ ] Diagrams generated and viewable
+

@@ -283,9 +283,10 @@ A: We run chaos engineering exercises quarterly, simulating container escapes an
 
 ## Demo Environment Checklist
 
-- [x] GCP project with all APIs enabled
+- [ ] GCP project with all APIs enabled
 - [ ] Sample .NET service built and deployed
 - [ ] Test file ready for malware scanner demo
 - [ ] SCC findings populated (or use demo mode)
 - [ ] Diagrams generated and viewable
+
 

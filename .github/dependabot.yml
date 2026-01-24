@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /diagrams
+    schedule:
+      interval: daily
+
+  - package-ecosystem: nuget
+    directory: /dotnet-service
+    schedule:
+      interval: daily
+
+  - package-ecosystem: docker
+    directory: /dotnet-service
+    schedule:
+      interval: daily
+
+  - package-ecosystem: pip
+    directory: /forensics-function
+    schedule:
+      interval: daily
+
+  - package-ecosystem: docker
+    directory: /malware-scanner
+    schedule:
+      interval: daily
+
+  - package-ecosystem: pip
+    directory: /malware-scanner
+    schedule:
+      interval: daily

@@ -58,7 +58,8 @@ public class ClinicalNotesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to process clinical note {NoteId}", request.NoteId);
+            var sanitizedNoteId = request.NoteId?.Replace("\r", string.Empty).Replace("\n", string.Empty);
+            _logger.LogError(ex, "Failed to process clinical note {NoteId}", sanitizedNoteId);
             throw;
         }
     }

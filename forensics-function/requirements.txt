@@ -1,5 +1,5 @@
 functions-framework==3.5.0
-google-cloud-compute==1.15.0
+google-cloud-compute==1.42.0
 google-cloud-storage==2.14.0
 google-cloud-logging==3.9.0
 requests==2.32.4

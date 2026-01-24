@@ -42,9 +42,13 @@ public class ClinicalNotesController : ControllerBase
             _metrics.RecordNoteProcessed(request.NoteType, request.Source);
             _metrics.RecordProcessingDuration(stopwatch.Elapsed.TotalSeconds, request.NoteType);
 
+            var safeNoteIdForLog = request.NoteId
+                ?.Replace("\r", string.Empty)
+                .Replace("\n", string.Empty);
+
             _logger.LogInformation(
                 "Processed clinical note {NoteId} of type {NoteType} in {Duration}ms",
-                request.NoteId, request.NoteType, stopwatch.ElapsedMilliseconds);
+                safeNoteIdForLog, request.NoteType, stopwatch.ElapsedMilliseconds);
 
             return CreatedAtAction(
                 nameof(GetNote),

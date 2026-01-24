@@ -43,9 +43,9 @@ public class ClinicalNotesController : ControllerBase
             _metrics.RecordNoteProcessed(request.NoteType, request.Source);
             _metrics.RecordProcessingDuration(stopwatch.Elapsed.TotalSeconds, request.NoteType);
 
-            var sanitizedNoteType = new string(request.NoteType
-                .Where(c => !char.IsControl(c))
-                .ToArray());
+            var sanitizedNoteType = request.NoteType?
+                .Replace("\r", string.Empty)
+                .Replace("\n", string.Empty);
 
             _logger.LogInformation(
                 "Processed clinical note {NoteId} of type {NoteType} in {Duration}ms",

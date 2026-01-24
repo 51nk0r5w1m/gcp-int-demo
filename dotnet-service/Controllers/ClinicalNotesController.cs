@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using ClinicalNotesApi.Metrics;
 using ClinicalNotesApi.Models;
@@ -42,13 +43,13 @@ public class ClinicalNotesController : ControllerBase
             _metrics.RecordNoteProcessed(request.NoteType, request.Source);
             _metrics.RecordProcessingDuration(stopwatch.Elapsed.TotalSeconds, request.NoteType);
 
-            var safeNoteIdForLog = request.NoteId
-                ?.Replace("\r", string.Empty)
-                .Replace("\n", string.Empty);
+            var sanitizedNoteType = new string(request.NoteType
+                .Where(c => !char.IsControl(c))
+                .ToArray());
 
             _logger.LogInformation(
                 "Processed clinical note {NoteId} of type {NoteType} in {Duration}ms",
-                safeNoteIdForLog, request.NoteType, stopwatch.ElapsedMilliseconds);
+                request.NoteId, sanitizedNoteType, stopwatch.ElapsedMilliseconds);
 
             return CreatedAtAction(
                 nameof(GetNote),
